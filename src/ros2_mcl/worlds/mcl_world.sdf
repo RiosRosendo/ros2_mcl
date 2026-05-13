@@ -1,0 +1,312 @@
+<?xml version="1.0" ?>
+<!--
+  MCL Demo World — Ignition Gazebo 6 (Fortress)
+  10 m × 10 m map with rooms and corridors.
+  Robot: differential drive + 2D GPU-LIDAR.
+  Walls match the OccupancyGrid published by map_publisher.py.
+-->
+<sdf version="1.6">
+<world name="mcl_world">
+
+  <!-- ── Physics ──────────────────────────────────────── -->
+  <physics name="1ms" type="ignored">
+    <max_step_size>0.01</max_step_size>
+    <real_time_factor>1.0</real_time_factor>
+  </physics>
+
+  <!-- ── Required system plugins ──────────────────────── -->
+  <plugin filename="ignition-gazebo-physics-system"
+          name="gz::sim::systems::Physics"/>
+  <plugin filename="ignition-gazebo-user-commands-system"
+          name="gz::sim::systems::UserCommands"/>
+  <plugin filename="ignition-gazebo-scene-broadcaster-system"
+          name="gz::sim::systems::SceneBroadcaster"/>
+  <!-- Sensors plugin enables gpu_lidar -->
+  <plugin filename="ignition-gazebo-sensors-system"
+          name="gz::sim::systems::Sensors">
+    <render_engine>ogre2</render_engine>
+  </plugin>
+
+  <!-- ── Lighting ─────────────────────────────────────── -->
+  <light type="directional" name="sun">
+    <cast_shadows>true</cast_shadows>
+    <pose>0 0 10 0 0 0</pose>
+    <diffuse>1 1 1 1</diffuse>
+    <specular>0.5 0.5 0.5 1</specular>
+    <attenuation>
+      <range>1000</range><constant>0.9</constant>
+      <linear>0.01</linear><quadratic>0.001</quadratic>
+    </attenuation>
+    <direction>-0.5 0.1 -0.9</direction>
+  </light>
+
+  <!-- ── Ground plane ─────────────────────────────────── -->
+  <model name="ground_plane">
+    <static>true</static>
+    <link name="link">
+      <collision name="col">
+        <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+      </collision>
+      <visual name="vis">
+        <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+        <material>
+          <ambient>0.9 0.9 0.9 1</ambient>
+          <diffuse>0.9 0.9 0.9 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+
+  <!-- ================================================================
+       WALLS  (match map_publisher.py layout, res=0.05 m/px, 200×200)
+       pose = center (cx, cy, 0.5),  box size = (width, depth, 1.0)
+       ================================================================ -->
+
+  <!-- Outer boundary -->
+  <model name="wall_left">
+    <static>true</static><pose>0.05 5.0 0.5 0 0 0</pose>
+    <link name="l"><collision name="c"><geometry><box><size>0.1 10.0 1.0</size></box></geometry></collision>
+    <visual name="v"><geometry><box><size>0.1 10.0 1.0</size></box></geometry>
+    <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual></link>
+  </model>
+
+  <model name="wall_right">
+    <static>true</static><pose>9.95 5.0 0.5 0 0 0</pose>
+    <link name="l"><collision name="c"><geometry><box><size>0.1 10.0 1.0</size></box></geometry></collision>
+    <visual name="v"><geometry><box><size>0.1 10.0 1.0</size></box></geometry>
+    <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual></link>
+  </model>
+
+  <model name="wall_bottom">
+    <static>true</static><pose>5.0 0.05 0.5 0 0 0</pose>
+    <link name="l"><collision name="c"><geometry><box><size>10.0 0.1 1.0</size></box></geometry></collision>
+    <visual name="v"><geometry><box><size>10.0 0.1 1.0</size></box></geometry>
+    <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual></link>
+  </model>
+
+  <model name="wall_top">
+    <static>true</static><pose>5.0 9.95 0.5 0 0 0</pose>
+    <link name="l"><collision name="c"><geometry><box><size>10.0 0.1 1.0</size></box></geometry></collision>
+    <visual name="v"><geometry><box><size>10.0 0.1 1.0</size></box></geometry>
+    <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual></link>
+  </model>
+
+  <!-- Horizontal divider (y=5 m), left section — gap at x 3.0–3.5 m -->
+  <model name="wall_h1">
+    <static>true</static><pose>1.55 5.0 0.5 0 0 0</pose>
+    <link name="l"><collision name="c"><geometry><box><size>2.9 0.2 1.0</size></box></geometry></collision>
+    <visual name="v"><geometry><box><size>2.9 0.2 1.0</size></box></geometry>
+    <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual></link>
+  </model>
+
+  <!-- Horizontal divider, right section — gap at x 6.5–7.4 m -->
+  <model name="wall_h2">
+    <static>true</static><pose>5.0 5.0 0.5 0 0 0</pose>
+    <link name="l"><collision name="c"><geometry><box><size>3.0 0.2 1.0</size></box></geometry></collision>
+    <visual name="v"><geometry><box><size>3.0 0.2 1.0</size></box></geometry>
+    <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual></link>
+  </model>
+
+  <!-- Vertical divider (x=5 m), bottom section — gap at y 2.0–2.75 m -->
+  <model name="wall_v1">
+    <static>true</static><pose>5.0 1.05 0.5 0 0 0</pose>
+    <link name="l"><collision name="c"><geometry><box><size>0.2 1.9 1.0</size></box></geometry></collision>
+    <visual name="v"><geometry><box><size>0.2 1.9 1.0</size></box></geometry>
+    <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual></link>
+  </model>
+
+  <model name="wall_v2">
+    <static>true</static><pose>5.0 3.825 0.5 0 0 0</pose>
+    <link name="l"><collision name="c"><geometry><box><size>0.2 2.15 1.0</size></box></geometry></collision>
+    <visual name="v"><geometry><box><size>0.2 2.15 1.0</size></box></geometry>
+    <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual></link>
+  </model>
+
+  <!-- Vertical divider (x=7.5 m) -->
+  <model name="wall_v3">
+    <static>true</static><pose>7.5 5.8 0.5 0 0 0</pose>
+    <link name="l"><collision name="c"><geometry><box><size>0.2 1.4 1.0</size></box></geometry></collision>
+    <visual name="v"><geometry><box><size>0.2 1.4 1.0</size></box></geometry>
+    <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual></link>
+  </model>
+
+  <model name="wall_v4">
+    <static>true</static><pose>7.5 8.575 0.5 0 0 0</pose>
+    <link name="l"><collision name="c"><geometry><box><size>0.2 2.65 1.0</size></box></geometry></collision>
+    <visual name="v"><geometry><box><size>0.2 2.65 1.0</size></box></geometry>
+    <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual></link>
+  </model>
+
+  <!-- Interior obstacle -->
+  <model name="obstacle">
+    <static>true</static><pose>6.25 2.0 0.5 0 0 0</pose>
+    <link name="l"><collision name="c"><geometry><box><size>0.5 1.0 1.0</size></box></geometry></collision>
+    <visual name="v"><geometry><box><size>0.5 1.0 1.0</size></box></geometry>
+    <material><ambient>0.6 0.3 0.1 1</ambient><diffuse>0.6 0.3 0.1 1</diffuse></material></visual></link>
+  </model>
+
+  <!-- ================================================================
+       ROBOT  — differential drive + 2-D LIDAR
+       Start pose: (1.25, 1.25) in bottom-left room
+       Wheel radius: 0.05 m,  wheel separation: 0.4 m
+       Model origin = wheel-axle centre on the ground (z=0)
+       base_link centre at z=0.1 m (above model origin)
+       ================================================================ -->
+  <model name="mcl_robot">
+    <pose>1.25 1.25 0.05 0 0 0</pose>
+
+    <!-- Chassis (= base_link) -->
+    <link name="base_link">
+      <pose>0 0 0.1 0 0 0</pose>
+      <inertial>
+        <mass>1.0</mass>
+        <inertia><ixx>0.008</ixx><ixy>0</ixy><ixz>0</ixz>
+                 <iyy>0.008</iyy><iyz>0</iyz><izz>0.01</izz></inertia>
+      </inertial>
+      <collision name="col">
+        <geometry><box><size>0.28 0.28 0.09</size></box></geometry>
+      </collision>
+      <visual name="vis">
+        <geometry><box><size>0.28 0.28 0.09</size></box></geometry>
+        <material>
+          <ambient>0.2 0.5 0.9 1</ambient>
+          <diffuse>0.2 0.5 0.9 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- 2-D GPU-LIDAR mounted on top of chassis -->
+      <sensor name="lidar" type="gpu_lidar">
+        <pose>0 0 0.08 0 0 0</pose>
+        <topic>/scan</topic>
+        <update_rate>10</update_rate>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159265</min_angle>
+              <max_angle>3.14159265</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>1</samples>
+              <min_angle>0</min_angle>
+              <max_angle>0</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.1</min>
+            <max>3.5</max>
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0</mean>
+            <stddev>0.01</stddev>
+          </noise>
+        </lidar>
+      </sensor>
+    </link>
+
+    <!-- Left wheel (sphere for simplicity, avoids cylinder-axis confusion) -->
+    <link name="left_wheel">
+      <pose>0 0.2 0 -1.5707 0 0</pose>
+      <inertial>
+        <mass>0.1</mass>
+        <inertia><ixx>0.0001</ixx><ixy>0</ixy><ixz>0</ixz>
+                 <iyy>0.0001</iyy><iyz>0</iyz><izz>0.0001</izz></inertia>
+      </inertial>
+      <collision name="col">
+        <geometry><sphere><radius>0.05</radius></sphere></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+      </collision>
+      <visual name="vis">
+        <geometry><sphere><radius>0.05</radius></sphere></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+    </link>
+
+    <!-- Right wheel -->
+    <link name="right_wheel">
+      <pose>0 -0.2 0 -1.5707 0 0</pose>
+      <inertial>
+        <mass>0.1</mass>
+        <inertia><ixx>0.0001</ixx><ixy>0</ixy><ixz>0</ixz>
+                 <iyy>0.0001</iyy><iyz>0</iyz><izz>0.0001</izz></inertia>
+      </inertial>
+      <collision name="col">
+        <geometry><sphere><radius>0.05</radius></sphere></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+      </collision>
+      <visual name="vis">
+        <geometry><sphere><radius>0.05</radius></sphere></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+    </link>
+
+    <!-- Caster (frictionless) -->
+    <link name="caster">
+      <pose>-0.12 0 -0.025 0 0 0</pose>
+      <inertial>
+        <mass>0.05</mass>
+        <inertia><ixx>0.0001</ixx><ixy>0</ixy><ixz>0</ixz>
+                 <iyy>0.0001</iyy><iyz>0</iyz><izz>0.0001</izz></inertia>
+      </inertial>
+      <collision name="col">
+        <geometry><sphere><radius>0.025</radius></sphere></geometry>
+        <surface><friction><ode><mu>0</mu><mu2>0</mu2></ode></friction></surface>
+      </collision>
+      <visual name="vis">
+        <geometry><sphere><radius>0.025</radius></sphere></geometry>
+        <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material>
+      </visual>
+    </link>
+
+    <!-- Joints -->
+    <joint name="left_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>left_wheel</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1.79769e+308</lower><upper>1.79769e+308</upper></limit>
+        <dynamics><friction>0.01</friction></dynamics>
+      </axis>
+    </joint>
+
+    <joint name="right_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>right_wheel</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1.79769e+308</lower><upper>1.79769e+308</upper></limit>
+        <dynamics><friction>0.01</friction></dynamics>
+      </axis>
+    </joint>
+
+    <joint name="caster_joint" type="ball">
+      <parent>base_link</parent>
+      <child>caster</child>
+    </joint>
+
+    <!-- Differential drive plugin -->
+    <plugin filename="ignition-gazebo-diff-drive-system"
+            name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.4</wheel_separation>
+      <wheel_radius>0.05</wheel_radius>
+      <odom_publish_frequency>10</odom_publish_frequency>
+      <topic>/cmd_vel</topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <max_linear_velocity>1.0</max_linear_velocity>
+      <min_linear_velocity>-1.0</min_linear_velocity>
+      <max_angular_velocity>2.0</max_angular_velocity>
+      <min_angular_velocity>-2.0</min_angular_velocity>
+    </plugin>
+
+  </model>
+
+</world>
+</sdf>
